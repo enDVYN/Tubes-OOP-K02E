@@ -1,6 +1,6 @@
 SRC_DIR   := src
 BUILD_DIR := bin
-MAIN      := com.nangorblast.Main
+MAIN      := Main
 SOURCES   := $(shell find $(SRC_DIR) -name "*.java")
 
 .PHONY: all build run clean
