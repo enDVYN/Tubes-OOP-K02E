@@ -6,7 +6,11 @@ import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -20,6 +24,11 @@ public final class MapRenderer {
     private final Assets assets;
     private BufferedImage staticLayer;
     private final Set<Position> walls = new HashSet<>();
+    private final Map<Position, Boolean> gateOpen = new HashMap<>();
+    private final Map<Position, Double> gateChanged = new HashMap<>();
+    private final Map<Position, LaserState> laserState = new HashMap<>();
+    private final Map<Position, Double> laserChanged = new HashMap<>();
+    private double now;
 
     public MapRenderer(Assets assets) {
         this.assets = assets;
@@ -56,7 +65,36 @@ public final class MapRenderer {
         g.dispose();
     }
 
-    public void reset() { staticLayer = null; }
+    public void reset() {
+        staticLayer = null;
+        gateOpen.clear();
+        gateChanged.clear();
+        laserState.clear();
+        laserChanged.clear();
+    }
+
+    /** Remembers when each gate/laser changed state; returns the gates that just changed. */
+    public List<Position> takeGateChanges(GameSnapshot s, double time) {
+        now = time;
+        List<Position> changed = new ArrayList<>();
+        for (int y = 0; y < s.height(); y++) {
+            for (int x = 0; x < s.width(); x++) {
+                GameSnapshot.TileView t = s.tileAt(x, y);
+                Position p = new Position(x, y);
+                if (t.kind() == GameSnapshot.TileKind.GATE) {
+                    Boolean before = gateOpen.put(p, t.gateOpen());
+                    if (before != null && before != t.gateOpen()) {
+                        gateChanged.put(p, time);
+                        changed.add(p);
+                    }
+                } else if (t.kind() == GameSnapshot.TileKind.LASER) {
+                    LaserState before = laserState.put(p, t.laser());
+                    if (before == LaserState.ACTIVE && t.laser() != LaserState.ACTIVE) laserChanged.put(p, time);
+                }
+            }
+        }
+        return changed;
+    }
 
     private void drawFloor(Graphics2D g, int x, int y) {
         Random r = new Random(x * 73856093L ^ y * 19349663L);
@@ -91,8 +129,9 @@ public final class MapRenderer {
                 switch (t.kind()) {
                     case EXIT -> drawExit(g, px, py, time, allEnemiesDown);
                     case SWITCH -> drawSwitch(g, px, py, s.securityRunning(), time);
-                    case GATE -> g.drawImage(assets.sprite(t.gateOpen() ? "gate_open" : "gate_closed", T), px, py, null);
-                    case LASER -> drawLaser(g, px, py, t.laser(), isLaserHorizontal(x, y), s.securityRemaining(), time);
+                    case GATE -> drawGate(g, new Position(x, y), px, py, t.gateOpen());
+                    case LASER -> drawLaser(g, new Position(x, y), px, py, t.laser(), isLaserHorizontal(x, y),
+                            s.securityRemaining(), time);
                     default -> { }
                 }
             }
@@ -105,6 +144,23 @@ public final class MapRenderer {
             g.fillRect(px + 4, py + 8, T - 4, T - 6);
             g.drawImage(assets.sprite(b.kind() == 'R' ? "block_reinforced_locked" : "block_destructible", T), px, py, null);
         }
+    }
+
+    /** Gate bars slide up when opening and drop down when closing (0.3 s). */
+    private void drawGate(Graphics2D g, Position p, int px, int py, boolean open) {
+        double t = Easing.clamp((now - gateChanged.getOrDefault(p, -10.0)) / 0.3);
+        Composite old = g.getComposite();
+        if (t < 1) {
+            BufferedImage from = assets.sprite(open ? "gate_closed" : "gate_open", T);
+            int lift = (int) ((open ? -1 : 1) * 20 * Easing.outQuad(t));
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) (1 - t)));
+            g.drawImage(from, px, py + lift, null);
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) t));
+            g.drawImage(assets.sprite(open ? "gate_open" : "gate_closed", T), px, py + (open ? 0 : (int) (-16 * (1 - t))), null);
+            g.setComposite(old);
+            return;
+        }
+        g.drawImage(assets.sprite(open ? "gate_open" : "gate_closed", T), px, py, null);
     }
 
     private void drawExit(Graphics2D g, int px, int py, double time, boolean open) {
@@ -129,7 +185,7 @@ public final class MapRenderer {
         g.drawImage(assets.sprite(on ? "switch_on" : "switch_off", T), px, py, null);
     }
 
-    private void drawLaser(Graphics2D g, int px, int py, LaserState state, boolean horizontal,
+    private void drawLaser(Graphics2D g, Position pos, int px, int py, LaserState state, boolean horizontal,
                            double securityRemaining, double time) {
         AffineTransform old = g.getTransform();
         if (!horizontal) g.rotate(Math.PI / 2, px + T / 2.0, py + T / 2.0);
@@ -153,6 +209,11 @@ public final class MapRenderer {
                 }
             }
             case OFF -> {
+                double fade = 1 - Easing.clamp((now - laserChanged.getOrDefault(pos, -10.0)) / 0.35);
+                if (fade > 0) {
+                    g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) fade));
+                    g.drawImage(assets.spriteStretched("laser_active_h", T, 40), px, py + T / 2 - 20, null);
+                }
                 g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.8f));
                 drawEmitters(g, px, py);
             }

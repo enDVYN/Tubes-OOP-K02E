@@ -13,8 +13,9 @@ public final class GuiApp {
             Assets assets = new Assets();
             ScreenManager screens = new ScreenManager();
             InputState input = new InputState();
-            GuiContext ctx = new GuiContext(controller, assets, screens, input);
-            GameCanvas canvas = new GameCanvas(screens, input);
+            Sfx sfx = new Sfx();
+            GuiContext ctx = new GuiContext(controller, assets, screens, input, sfx);
+            GameCanvas canvas = new GameCanvas(screens, input, sfx);
 
             JFrame frame = new JFrame("Nangor Blast - Black Fortress");
             frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);

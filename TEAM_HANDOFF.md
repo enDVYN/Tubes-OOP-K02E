@@ -56,3 +56,23 @@ Tiga loop (`player-loop` 16 ms, `enemy-loop` 50 ms, `bomb-map-loop` 50 ms) di sa
 `ScheduledExecutorService`. Semua akses ke `GameWorld` memakai satu `ReentrantLock`
 di `GameController`. Event dikumpulkan di dalam lock lalu dikirim ke listener **setelah**
 lock dilepas. `shutdown()` menghentikan executor dan menunggu maks. 500 ms.
+
+## 7. GUI (Fase C) - semua di `src/gui/`, tidak mengubah file core
+| File | Peran |
+|---|---|
+| `GuiApp`, `GuiContext` | membuat jendela, navigasi antar-layar, shutdown executor saat jendela ditutup |
+| `GameCanvas` | kanvas logis 1280x720 + letterbox, Swing Timer ~60 FPS, F12 screenshot, M mute |
+| `Screen`, `ScreenManager` | State pattern + transisi fade |
+| `TitleScreen`, `HowToPlayScreen`, `GameScreen`, `ResultScreen`, `PauseOverlay` | layar-layar |
+| `MapRenderer`, `EntityRenderer` (+ `EntityPainter`), `HudRenderer` | menggambar papan, entitas, HUD |
+| `EffectsSystem` | listener `GameEvent` -> partikel, teks melayang, shake, flash, banner |
+| `Motion`, `Easing`, `Layout`, `InputState`, `MenuList`, `UiButton`, `Text`, `Fonts`, `Assets`, `Sfx`, `FallbackSprites` | pendukung |
+
+Satu-satunya API core yang dipakai GUI: `GameController` (start/restart/pause/resume/backToMenu,
+move/placeBomb/selectBomb/detonate, getSnapshot, addListener/removeListener) dan record
+`GameSnapshot` / `GameEvent`. Jika core diganti, cukup pertahankan API tersebut.
+
+## 8. Yang masih bisa dikerjakan tim
+- Jeremy: menyempurnakan CLI (`cli/CliMenu`), mis. input real-time di Windows.
+- Davyn/Jeremy: review asumsi A1-A8 dengan asisten; angka ada sebagai konstanta di kelas terkait.
+- Booklet: screenshot ada di `doc/screenshots/`; tekan F12 di GUI untuk mengambil yang baru.

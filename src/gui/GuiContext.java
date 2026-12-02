@@ -7,18 +7,21 @@ public final class GuiContext {
     private final Assets assets;
     private final ScreenManager screens;
     private final InputState input;
+    private final Sfx sfx;
     private String titleMessage = "";
 
-    public GuiContext(GameController controller, Assets assets, ScreenManager screens, InputState input) {
+    public GuiContext(GameController controller, Assets assets, ScreenManager screens, InputState input, Sfx sfx) {
         this.controller = controller;
         this.assets = assets;
         this.screens = screens;
         this.input = input;
+        this.sfx = sfx;
     }
 
     public GameController controller() { return controller; }
     public Assets assets() { return assets; }
     public InputState input() { return input; }
+    public Sfx sfx() { return sfx; }
 
     public void toTitle() {
         controller.backToMenu();

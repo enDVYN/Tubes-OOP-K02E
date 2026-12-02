@@ -20,6 +20,8 @@ public final class EntityRenderer {
 
     private final Assets assets;
     private final Map<Class<?>, EntityPainter<?>> painters = new HashMap<>();
+    private final Map<String, BufferedImage> whiteCache = new HashMap<>();
+    private EffectsSystem effects;
 
     public EntityRenderer(Assets assets) {
         this.assets = assets;
@@ -43,7 +45,8 @@ public final class EntityRenderer {
     /** One drawable character with its sort key. */
     private record Actor(Object view, Motion motion, double sortY) { }
 
-    public void render(Graphics2D g, GameSnapshot s, Map<Integer, Motion> motions, double time) {
+    public void render(Graphics2D g, GameSnapshot s, Map<Integer, Motion> motions, double time, EffectsSystem fx) {
+        this.effects = fx;
         for (GameSnapshot.PowerUpView p : s.powerUps()) paint(g, p, null, time);
         for (GameSnapshot.BombView b : s.bombs()) paint(g, b, null, time);
         drawExplosions(g, s);
@@ -133,7 +136,29 @@ public final class EntityRenderer {
         g.translate(x + T / 2.0, y + T - 2);
         g.scale(breathe, 1 / breathe);
         g.drawImage(assets.sprite(name, size), -size / 2, -size, null);
+        double flash = effects == null ? 0 : effects.bossFlash();
+        if (flash > 0) {
+            Composite oc = g.getComposite();
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) flash));
+            g.drawImage(white(name, size), -size / 2, -size, null);
+            g.setComposite(oc);
+        }
         g.setTransform(old);
+    }
+
+    /** White silhouette of a sprite, used for the hit flash. */
+    private BufferedImage white(String name, int size) {
+        return whiteCache.computeIfAbsent(name + size, k -> {
+            BufferedImage src = assets.sprite(name, size);
+            BufferedImage out = Assets.blank(src.getWidth(), src.getHeight());
+            for (int y = 0; y < src.getHeight(); y++) {
+                for (int x = 0; x < src.getWidth(); x++) {
+                    int a = src.getRGB(x, y) >>> 24;
+                    out.setRGB(x, y, a << 24 | 0xFFFFFF);
+                }
+            }
+            return out;
+        });
     }
 
     private void paintBomb(Graphics2D g, GameSnapshot.BombView b, Motion m, double time) {
@@ -168,7 +193,14 @@ public final class EntityRenderer {
             case REMOTE_DETONATOR -> "powerup_remote";
             case HEART -> "powerup_heart";
         };
-        g.drawImage(assets.sprite(name, T - 16), (int) x + 8, (int) (y + 6 + bob), null);
+        double pop = effects == null ? 1 : effects.powerUpScale(p.position());
+        if (pop >= 1) {
+            g.drawImage(assets.sprite(name, T - 16), (int) x + 8, (int) (y + 6 + bob), null);
+        } else {
+            int size = Math.max(2, (int) ((T - 16) * pop));
+            g.drawImage(assets.sprite(name, T - 16), (int) (x + T / 2.0 - size / 2.0), (int) (y + T / 2.0 - size / 2.0),
+                    size, size, null);
+        }
     }
 
     private void drawExplosions(Graphics2D g, GameSnapshot s) {

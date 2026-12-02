@@ -31,6 +31,7 @@ public final class GameCanvas extends JPanel {
 
     private final transient ScreenManager screens;
     private final transient InputState input;
+    private final transient Sfx sfx;
     private final transient BufferedImage frame = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
     private final Timer timer;
     private long last;
@@ -38,9 +39,10 @@ public final class GameCanvas extends JPanel {
     private int offX;
     private int offY;
 
-    public GameCanvas(ScreenManager screens, InputState input) {
+    public GameCanvas(ScreenManager screens, InputState input, Sfx sfx) {
         this.screens = screens;
         this.input = input;
+        this.sfx = sfx;
         setPreferredSize(new Dimension(W, H));
         setBackground(Color.BLACK);
         setFocusable(true);
@@ -52,6 +54,10 @@ public final class GameCanvas extends JPanel {
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_F12) {
                     saveScreenshot();
+                    return;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_M) {
+                    sfx.toggleMute();
                     return;
                 }
                 input.keyPressed(e.getKeyCode());
