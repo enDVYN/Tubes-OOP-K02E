@@ -117,8 +117,9 @@ public class GameController {
             else if (k != '\n' && k != '\r') {
                 inputQueue.offer(k);
             }
+        }
         
-         else if (state == GameState.PAUSED) {
+        else if (state == GameState.PAUSED) {
             if (k == 'p' || k == 'c') {
                 resumeGame();
             }
@@ -129,6 +130,7 @@ public class GameController {
                 running = false;
             }
         }
+        
         else if (state == GameState.WIN || state == GameState.LOSE) {
             if (k == 't') {
                 restartGame();
@@ -212,7 +214,7 @@ public class GameController {
             if (w.getGameState() != GameState.PLAYING) {
                 return;
             }
-            
+
             Character key;
             while ((key = inputQueue.poll()) != null) {
                 applyKey(w, key);
