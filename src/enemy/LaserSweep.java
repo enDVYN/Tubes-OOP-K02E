@@ -1,19 +1,25 @@
+package enemy;
+
+import common.Direction;
+import common.Position;
+import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
+import world.GameWorld;
 
-/** Cerberus attack: sweep one row or column, then a neighboring line in phase two. */
-public final class LaserSweep implements AttackPattern {
-    @Override 
-    public String getName() { 
-        return "Laser Sweep"; 
+public class LaserSweep implements AttackPattern {
+    private final Random random = new Random();
+
+    @Override
+    public String getName() {
+        return "Laser Sweep";
     }
 
-    @Override 
-    public boolean makesVulnerable() { 
-        return true; 
+    @Override
+    public boolean makesVulnerable() {
+        return true;
     }
 
-    @Override 
+    @Override
     public double getDuration(int phase) {
         AttackPatternSupport.requirePhase(phase);
         return 1.0;
@@ -21,23 +27,17 @@ public final class LaserSweep implements AttackPattern {
 
     @Override
     public Set<Position> getTargetTiles(GameWorld world, Boss boss) {
-        GameMap map = AttackPatternSupport.map(world);
-        Position target = AttackPatternSupport.playerPosition(world);
+        Position target = world.getPlayer().getPosition();
         Set<Position> tiles = AttackPatternSupport.newTileSet();
-        boolean horizontal = ThreadLocalRandom.current().nextBoolean();
-        if (horizontal) {
-            AttackPatternSupport.addLine(world, map, target, Direction.LEFT, Direction.RIGHT, tiles);
-            if (boss.getCurrentPhase() == 2) {
-                int adjacentY = target.getY() + 1 < map.getHeight() ? target.getY() + 1 : target.getY() - 1;
-                Position adjacentLine = new Position(target.getX(), adjacentY);
-                AttackPatternSupport.addLine(world, map, adjacentLine, Direction.LEFT, Direction.RIGHT, tiles);
-            }
-        } else {
-            AttackPatternSupport.addLine(world, map, target, Direction.UP, Direction.DOWN, tiles);
-            if (boss.getCurrentPhase() == 2) {
-                int adjacentX = target.getX() + 1 < map.getWidth() ? target.getX() + 1 : target.getX() - 1;
-                Position adjacentLine = new Position(adjacentX, target.getY());
-                AttackPatternSupport.addLine(world, map, adjacentLine, Direction.UP, Direction.DOWN, tiles);
+        boolean horizontal = random.nextBoolean();
+        Direction negative = horizontal ? Direction.LEFT : Direction.UP;
+        Direction positive = horizontal ? Direction.RIGHT : Direction.DOWN;
+        AttackPatternSupport.addLine(world, target, negative, positive, tiles);
+        if (boss.getCurrentPhase() == 2) {
+            Direction side = horizontal ? Direction.DOWN : Direction.RIGHT;
+            Direction otherSide = horizontal ? Direction.UP : Direction.LEFT;
+            if (!AttackPatternSupport.addLine(world, target.translate(side), negative, positive, tiles)) {
+                AttackPatternSupport.addLine(world, target.translate(otherSide), negative, positive, tiles);
             }
         }
         return tiles;

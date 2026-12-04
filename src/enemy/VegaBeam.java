@@ -1,19 +1,25 @@
+package enemy;
+
+import common.Direction;
+import common.Position;
+import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
+import world.GameWorld;
 
-/** Altair phase-one attack: fire along one row or column through the player. */
-public final class VegaBeam implements AttackPattern {
+public class VegaBeam implements AttackPattern {
+    private final Random random = new Random();
+
     @Override
-    public String getName() { 
-        return "Vega Beam"; 
+    public String getName() {
+        return "Vega Beam";
     }
 
-    @Override 
-    public boolean makesVulnerable() { 
-        return true; 
+    @Override
+    public boolean makesVulnerable() {
+        return true;
     }
 
-    @Override 
+    @Override
     public double getDuration(int phase) {
         AttackPatternSupport.requirePhase(phase);
         return 1.0;
@@ -21,13 +27,13 @@ public final class VegaBeam implements AttackPattern {
 
     @Override
     public Set<Position> getTargetTiles(GameWorld world, Boss boss) {
-        GameMap map = AttackPatternSupport.map(world);
-        Position target = AttackPatternSupport.playerPosition(world);
+        Position target = world.getPlayer().getPosition();
         Set<Position> tiles = AttackPatternSupport.newTileSet();
-        if (ThreadLocalRandom.current().nextBoolean())
-            AttackPatternSupport.addLine(world, map, target, Direction.LEFT, Direction.RIGHT, tiles);
-        else
-            AttackPatternSupport.addLine(world, map, target, Direction.UP, Direction.DOWN, tiles);
+        if (random.nextBoolean()) {
+            AttackPatternSupport.addLine(world, target, Direction.LEFT, Direction.RIGHT, tiles);
+        } else {
+            AttackPatternSupport.addLine(world, target, Direction.UP, Direction.DOWN, tiles);
+        }
         return tiles;
     }
 }

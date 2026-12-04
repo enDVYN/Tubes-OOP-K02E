@@ -1,48 +1,49 @@
+package enemy;
+
+import common.Direction;
+import common.Position;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import map.GameMap;
+import world.GameWorld;
 
-/** Shared tile and ray helpers for boss attack patterns. */
 final class AttackPatternSupport {
-    private AttackPatternSupport() { }
+    private AttackPatternSupport() {
+    }
 
     static void requirePhase(int phase) {
-        if (phase != 1 && phase != 2) throw new IllegalArgumentException("Boss phase must be 1 or 2.");
-    }
-
-    static GameMap map(GameWorld world) {
-        if (world == null || world.getCurrentMap() == null) throw new IllegalStateException("The active map is not available.");
-        return world.getCurrentMap();
-    }
-
-    static Position playerPosition(GameWorld world) {
-        if (world == null || world.getPlayer() == null || world.getPlayer().getPosition() == null)
-            throw new IllegalStateException("The player position is not available.");
-        return world.getPlayer().getPosition();
-    }
-
-    static boolean blocksRay(GameWorld world, GameMap map, Position position) {
-        if (!map.isInside(position)) return true;
-        Tile tile = map.getTile(position);
-        if (tile == null || tile.blocksExplosion()) return true;
-        Block block = world.getBlockAt(position);
-        return block != null && block.isActive();
-    }
-
-    static void addRay(GameWorld world, GameMap map, Position origin, Direction direction, Set<Position> tiles) {
-        Position current = origin;
-        while (true) {
-            current = current.translate(direction);
-            if (blocksRay(world, map, current)) return;
-            tiles.add(current);
+        if (phase != 1 && phase != 2) {
+            throw new IllegalArgumentException("Fase boss harus 1 atau 2.");
         }
     }
 
-    static void addLine(GameWorld world, GameMap map, Position origin,
-                        Direction negativeDirection, Direction positiveDirection, Set<Position> tiles) {
-        if (!blocksRay(world, map, origin)) tiles.add(origin);
-        addRay(world, map, origin, negativeDirection, tiles);
-        addRay(world, map, origin, positiveDirection, tiles);
+    static boolean blocksRay(GameWorld world, Position p) {
+        GameMap map = world.getCurrentMap();
+        if (!map.isInside(p) || map.getTile(p).blocksExplosion()) {
+            return true;
+        }
+        return world.getBlockAt(p) != null;
     }
 
-    static Set<Position> newTileSet() { return new LinkedHashSet<>(); }
+    static void addRay(GameWorld world, Position origin, Direction direction, Set<Position> tiles) {
+        Position current = origin.translate(direction);
+        while (!blocksRay(world, current)) {
+            tiles.add(current);
+            current = current.translate(direction);
+        }
+    }
+
+    static boolean addLine(GameWorld world, Position origin, Direction negative, Direction positive, Set<Position> tiles) {
+        if (blocksRay(world, origin)) {
+            return false;
+        }
+        tiles.add(origin);
+        addRay(world, origin, negative, tiles);
+        addRay(world, origin, positive, tiles);
+        return true;
+    }
+
+    static Set<Position> newTileSet() {
+        return new LinkedHashSet<>();
+    }
 }

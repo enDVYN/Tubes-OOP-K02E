@@ -1,7 +1,11 @@
-import java.util.Set;
+package enemy;
 
-/** Altair's phase-two attack: mark the two diagonals crossing the player's tile. */
-public final class XBeam implements AttackPattern {
+import common.Direction;
+import common.Position;
+import java.util.Set;
+import world.GameWorld;
+
+public class XBeam implements AttackPattern {
     @Override
     public String getName() {
         return "X-Beam";
@@ -20,29 +24,10 @@ public final class XBeam implements AttackPattern {
 
     @Override
     public Set<Position> getTargetTiles(GameWorld world, Boss boss) {
-        GameMap map = AttackPatternSupport.map(world);
-        Position target = AttackPatternSupport.playerPosition(world);
+        Position target = world.getPlayer().getPosition();
         Set<Position> tiles = AttackPatternSupport.newTileSet();
-
-        addDiagonal(world, map, target, -1, -1, tiles);
-        addDiagonal(world, map, target, 1, -1, tiles);
-        addDiagonal(world, map, target, -1, 1, tiles);
-        addDiagonal(world, map, target, 1, 1, tiles);
+        AttackPatternSupport.addLine(world, target, Direction.LEFT, Direction.RIGHT, tiles);
+        AttackPatternSupport.addLine(world, target, Direction.UP, Direction.DOWN, tiles);
         return tiles;
-    }
-
-    private void addDiagonal(GameWorld world, GameMap map, Position origin,
-                             int dx, int dy, Set<Position> tiles) {
-        int x = origin.getX() + dx;
-        int y = origin.getY() + dy;
-        while (true) {
-            Position position = new Position(x, y);
-            if (AttackPatternSupport.blocksRay(world, map, position)) {
-                return;
-            }
-            tiles.add(position);
-            x += dx;
-            y += dy;
-        }
     }
 }
