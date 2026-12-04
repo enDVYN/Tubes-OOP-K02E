@@ -100,6 +100,7 @@ public final class GamePanel extends JPanel implements KeyListener, ActionListen
             @Override
             public void focusLost(FocusEvent e) {
                 heldDirections.clear();
+                controller.cancelMove();
             }
         });
         timer.start();
@@ -382,6 +383,9 @@ public final class GamePanel extends JPanel implements KeyListener, ActionListen
         Character direction = directionFor(e.getKeyCode());
         if (direction != null) {
             heldDirections.remove(direction);
+            if (heldDirections.isEmpty()) {
+                controller.cancelMove();
+            }
         }
     }
 

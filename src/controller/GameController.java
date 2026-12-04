@@ -113,23 +113,42 @@ public class GameController {
         if (state == GameState.PLAYING) {
             if (k == 'p') {
                 pauseGame();
-            } else if (k != '\n' && k != '\r') {
+            }
+            else if (k != '\n' && k != '\r') {
                 inputQueue.offer(k);
             }
-        } else if (state == GameState.PAUSED) {
+        
+         else if (state == GameState.PAUSED) {
             if (k == 'p' || k == 'c') {
                 resumeGame();
-            } else if (k == 't') {
+            }
+            else if (k == 't') {
                 restartGame();
-            } else if (k == 'm') {
+            }
+            else if (k == 'm') {
                 running = false;
             }
-        } else if (state == GameState.WIN || state == GameState.LOSE) {
+        }
+        else if (state == GameState.WIN || state == GameState.LOSE) {
             if (k == 't') {
                 restartGame();
-            } else if (k == '\n' || k == '\r' || k == 'm') {
+            }
+            else if (k == '\n' || k == '\r' || k == 'm') {
                 running = false;
             }
+        }
+    }
+
+    public void cancelMove() {
+        GameWorld w = world;
+
+        if (w == null) {
+            return;
+        }
+
+        synchronized (w) {
+            inputQueue.removeIf(k -> k == 'w' || k == 'a' || k == 's' || k == 'd');
+            pendingMove = null;
         }
     }
 
@@ -162,7 +181,8 @@ public class GameController {
                 pendingMove = null;
                 world = fresh;
             }
-        } catch (InvalidMapException e) {
+        }
+        catch (InvalidMapException e) {
             loopError = e.getMessage();
         }
     }
@@ -192,6 +212,7 @@ public class GameController {
             if (w.getGameState() != GameState.PLAYING) {
                 return;
             }
+            
             Character key;
             while ((key = inputQueue.poll()) != null) {
                 applyKey(w, key);
