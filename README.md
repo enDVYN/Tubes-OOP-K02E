@@ -52,6 +52,8 @@ doc/        dokumen tugas besar (class diagram, pembagian tugas, buklet, log act
 Pemain mengendalikan Deeper untuk mengalahkan seluruh Normal Enemy dan boss Cerberus/ Altair di Black Fortress, lalu mencapai exit.
 
 ### Fitur wajib
+| Kode | Fitur | Status |
+|---|---|---|
 | F00 | Inisialisasi permainan (atribut, inisialisasi, validasi map, restart) | ✅ |
 | F01 | Player (pergerakan, nyawa, aksi, respawn, interaksi dengan bomb) | ✅ |
 | F02 | Bomb (Normal, Pumped, Remote, pemilihan bomb, remote detonate) | ✅ |
@@ -64,6 +66,8 @@ Pemain mengendalikan Deeper untuk mengalahkan seluruh Normal Enemy dan boss Cerb
 | F09 | Game flow (menu utama, game state, game process, game over, pause) | ✅ |
 
 ### Bonus
+| Kode | Fitur | Status |
+|---|---|---|
 | B01 | GUI | ✅ |
 | B02 | Bomb Kick | ✅ |
 | B03 | Map Maker | ❌ |
@@ -71,6 +75,8 @@ Pemain mengendalikan Deeper untuk mengalahkan seluruh Normal Enemy dan boss Cerb
 | B05 | Design Pattern | ✅ |
 
 ### Design pattern yang digunakan
+| Pattern | Penerapan |
+|---|---|
 | Strategy | `AttackPattern` dengan implementasi tiap jenis serangan boss |
 | Template Method | `Boss.update()` memakai method abstrak `availableAttacks()` dan `getSuccessor()` |
 | Factory Method | `Bomb.create()`, `AbstractPowerUp.create()`, `GameMap.createTile()`, `Cerberus.getSuccessor()` |
@@ -78,6 +84,8 @@ Pemain mengendalikan Deeper untuk mengalahkan seluruh Normal Enemy dan boss Cerb
 | MVC | Model (`world`, `player`, `enemy`, `bomb`, dan lain-lain), View (`view`, `gui`), Controller (`controller`) |
 
 ## Konsep OOP
+| Konsep | Penerapan |
+|---|---|
 | Inheritance | `Entity` → `Player`, `Enemy`, `Bomb`; `Boss` → `Cerberus`, `Altair` |
 | Abstract Class / Interface | `Entity`, `Bomb`, `Boss`, `AbstractPowerUp`, `Damageable`, `AttackPattern` |
 | Polymorphism | `update()` dan `explode()` dipanggil seragam untuk berbagai jenis entity dan bomb |
@@ -87,6 +95,8 @@ Pemain mengendalikan Deeper untuk mengalahkan seluruh Normal Enemy dan boss Cerb
 | Concurrency | `ScheduledExecutorService` dengan beberapa loop (player, enemy, bomb/map, render), `synchronized`, `volatile`, dan `BlockingQueue` untuk input |
 
 ## Pembagian tugas
+| NIM | Nama | Tugas |
+|---|---|---|
 | 18225010 | Annisa Valiqa Fazni | Design GUI, Buklet, Kode GUI, Integrasi GUI dan kode|
 | 18225016 | Ni Ketut Kayika Silayukti Sadu | Design GUI, Buklet, Kode GUI, Integrasi GUI dan kode |
 | 18225052 | Achmad Davyn Althaf | Source code: Player, Entity, Bomb, Explosion, Block, PowerUp, GameWorld, tipe pendukung (Position, Direction, tipe powerup, tipe bomb, state boss, dan state game) |
