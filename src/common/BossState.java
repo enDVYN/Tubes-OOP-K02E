@@ -1,5 +1,7 @@
+package common;
+
 public enum BossState {
-    READY,
+    IDLE,
     WARNING,
     ATTACKING,
     COOLDOWN
