@@ -410,6 +410,7 @@ class GameScreen {
 
     private void drawBomb(Graphics2D g, Bomb bomb, long now) {
         Position p = bomb.getPosition();
+        double[] at = visual(bomb, p, 1.0 / Bomb.SLIDE_SPEED, now);
         String sprite = bomb.getType() == BombType.PUMPED ? "bomb_pumped" : bomb.getType() == BombType.REMOTE ? "bomb_remote" : "bomb_normal";
         double time = now / 1e9;
         double scale;
@@ -426,14 +427,14 @@ class GameScreen {
             g.setColor(new Color(80, 220, 255, (int) (60 + 120 * ring)));
             g.setStroke(new BasicStroke(2));
             int r = (int) (20 + 6 * ring);
-            g.drawOval((int) centerX(p) - r, (int) centerY(p) - r, r * 2, r * 2);
+            g.drawOval((int) at[0] - r, (int) at[1] - r, r * 2, r * 2);
         }
         BufferedImage image = assets.fit(sprite, 44, 54);
         if (danger && image != null) {
             image = assets.tinted(sprite, image.getWidth(), image.getHeight(), new Color(255, 60, 60, 140));
         }
-        drawShadow(g, centerX(p), centerY(p) + 20, 30);
-        Draw.imageTransformed(g, image, centerX(p), centerY(p), scale, 0, 1f);
+        drawShadow(g, at[0], at[1] + 20, 30);
+        Draw.imageTransformed(g, image, at[0], at[1], scale, 0, 1f);
     }
 
     private void drawExplosion(Graphics2D g, Explosion explosion) {

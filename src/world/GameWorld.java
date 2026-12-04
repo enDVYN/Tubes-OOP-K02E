@@ -94,6 +94,12 @@ public class GameWorld {
             return false;
         }
         Position target = player.getPosition().translate(d);
+        Bomb bomb = getBombAt(target);
+        if (bomb != null && !bomb.isSliding() && canBombEnter(target.translate(d))) {
+            bomb.kick(d);
+            showMessage("Bomb ditendang!");
+            return false;
+        }
         if (!canPlayerEnter(target)) {
             return false;
         }
@@ -162,6 +168,8 @@ public class GameWorld {
     }
 
     public void updateBombsAndMap(double dt) {
+        slideBombs(dt);
+
         for (Bomb bomb : bombs) {
             bomb.tick(dt);
         }
@@ -176,6 +184,30 @@ public class GameWorld {
         currentMap.getSecurity().update(this, dt);
         checkLaserTrap();
         tickTimer(dt);
+    }
+
+    private void slideBombs(double dt) {
+        for (Bomb bomb : bombs) {
+            if (!bomb.isActive() || !bomb.advanceSlide(dt)) {
+                continue;
+            }
+            Position next = bomb.getPosition().translate(bomb.getSlideDirection());
+            if (canBombEnter(next)) {
+                bomb.slideTo(next);
+            } else {
+                bomb.stopSliding();
+            }
+        }
+    }
+
+    public boolean canBombEnter(Position p) {
+        if (!currentMap.isInside(p) || !currentMap.getTile(p).isWalkable()) {
+            return false;
+        }
+        if (getBlockAt(p) != null || getBombAt(p) != null || getEnemyAt(p) != null) {
+            return false;
+        }
+        return !p.equals(player.getPosition());
     }
 
     private void processDetonations() {

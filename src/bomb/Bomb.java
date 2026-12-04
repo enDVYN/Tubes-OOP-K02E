@@ -1,16 +1,20 @@
 package bomb;
 
 import common.BombType;
+import common.Direction;
 import common.Position;
 import entity.Entity;
 import player.Player;
 
 public abstract class Bomb extends Entity {
+    public static final double SLIDE_SPEED = 8.0;
     protected final BombType type;
     protected final Player owner;
     protected double fuseTime;
     protected final int blastRange;
     private boolean detonationRequested;
+    private Direction slideDirection;
+    private double slideProgress;
 
     protected Bomb(Position position, Player owner, BombType type, double fuseTime, int blastRange) {
         super(position);
@@ -54,6 +58,42 @@ public abstract class Bomb extends Entity {
         deactivate();
         owner.onBombExploded();
         return new Explosion(position, blastRange, owner, this);
+    }
+
+    public void kick(Direction direction) {
+        if (active) {
+            slideDirection = direction;
+            slideProgress = 0;
+        }
+    }
+
+    public boolean isSliding() {
+        return slideDirection != null;
+    }
+
+    public Direction getSlideDirection() {
+        return slideDirection;
+    }
+
+    public boolean advanceSlide(double dt) {
+        if (slideDirection == null) {
+            return false;
+        }
+        slideProgress += dt * SLIDE_SPEED;
+        if (slideProgress >= 1) {
+            slideProgress -= 1;
+            return true;
+        }
+        return false;
+    }
+
+    public void slideTo(Position next) {
+        setPosition(next);
+    }
+
+    public void stopSliding() {
+        slideDirection = null;
+        slideProgress = 0;
     }
 
     public boolean usesFuse() {
